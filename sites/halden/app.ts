@@ -47,7 +47,7 @@ export function haldenApp(env: HaldenEnv, host: { store?: DeskStore; runLater?: 
     ...(host.runLater ? { runLater: host.runLater } : {}),
     engine: { tryBelowFloor: env.TRY_BELOW_FLOOR !== "false" },
   });
-  const api = merchantServer(desk, { corsOrigins: [env.SITE_ORIGIN, ...customers], origin: env.SITE_ORIGIN });
+  const api = merchantServer(desk, { corsOrigins: [env.SITE_ORIGIN, ...customers], origin: env.SITE_ORIGIN, description: "Halden Builders Merchants is a national builders' merchant supplying housebuilders from four regional distribution centres (fictional, for a demonstration)." });
   const proxy = llmProxy({ base: "/llm/v1", model: MODEL, origins: [env.SITE_ORIGIN, ...customers], ...(env.ANTHROPIC_API_KEY ? { apiKey: env.ANTHROPIC_API_KEY } : {}) });
   return {
     desk,

@@ -13,6 +13,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { TenderPackage } from "./package.ts";
 import type { MerchantRules } from "./merchants.ts";
 import { MerchantEngine, type Activity, type Caller, type EngineOptions, type Outcome, type Venue } from "./engine.ts";
+import { capacity, plotCallOff } from "./pricing.ts";
 
 export const hashKey = (key: string) => `sha256:${createHash("sha256").update(key).digest("hex")}`;
 
@@ -107,7 +108,7 @@ export class MerchantDesk {
   async receive(invite: string, caller: Caller): Promise<{ ok: true; reference: string } | { ok: false; reason: string }> {
     if (!/^inv_[A-Za-z0-9_]{6,80}$/.test(invite)) return { ok: false, reason: "that is not a Mattering invitation (inv_…)" };
     const engineFor = (venue: Venue, onActivity: (a: Activity) => void) => new MerchantEngine(this.rules, this.options.packages, venue, { ...this.options.engine, onActivity });
-    const account = this.rules.accounts.find((a) => (caller.keyHash && a.keyHashes.includes(caller.keyHash)) || (caller.origin && a.origins.includes(caller.origin)));
+    const account = this.customerOf(caller);
     if (!account) return { ok: false, reason: `the invitation did not come from a customer with a trade account at ${this.rules.name}: send it with the key ${this.rules.name} issued to you` };
     const record: TenderRecord = { reference: `tnd_${randomBytes(8).toString("hex")}`, customer: account.name, receivedAt: new Date().toISOString(), state: "pricing", activity: [], invite };
     await this.store.put(record);
@@ -169,6 +170,39 @@ export class MerchantDesk {
 
   async tenders(limit = 20) {
     return (await this.store.list(limit)).map(publicView);
+  }
+
+  /** The customer behind a caller: by a key the merchant issued, or by its page's origin (a browser's word only: reads, never invitations). */
+  customerOf(caller: Caller) {
+    return this.rules.accounts.find((a) => (caller.keyHash && a.keyHashes.includes(caller.keyHash)) || (caller.origin && a.origins.includes(caller.origin)));
+  }
+
+  /**
+   * Whether it can supply a package on its schedule. Anyone may ask: the answer has no prices and no quantities.
+   * The customer the package belongs to (by key, or from its site) also gets one plot's call-off, line by line.
+   */
+  capacityFor(caller: Caller, packageId: string) {
+    const rules = this.rules;
+    const held = this.options.packages.find((p) => p.pkg.id === packageId);
+    if (!held) return { ok: false as const, status: 404, reason: `${rules.name} holds no package ${packageId || "(none named)"}` };
+    const own = this.customerOf(caller)?.customer === held.customer;
+    const check = capacity(rules, held.pkg);
+    return {
+      ok: true as const,
+      status: 200,
+      body: {
+        merchant: rules.name,
+        packageId,
+        canSupplyWholePackage: check.ok,
+        leadDays: check.leadDays,
+        covers: check.covers,
+        missing: check.missing,
+        shortfalls: check.shortfalls,
+        schedule: { weeks: held.pkg.schedule.length, plotsPerWeek: Math.max(...held.pkg.schedule.map((c) => c.plots.length)), from: held.pkg.schedule[0]?.from },
+        ...(own ? { perPlotCallOff: plotCallOff(rules, held.pkg) } : {}),
+        note: "Capacity only. Prices come in a sealed bid when the customer's tender invites us.",
+      },
+    };
   }
 
   /** The merchant's products, with list prices, as its public pages show them. No costs, no trade terms. */

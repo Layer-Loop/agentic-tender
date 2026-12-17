@@ -5,3 +5,5 @@ export * from "./engine.ts";
 export * from "./desk.ts";
 export * from "./server.ts";
 export * from "./llm-proxy.ts";
+export * from "./a2a.ts";
+export * from "./a2a-client.ts";
