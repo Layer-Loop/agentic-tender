@@ -144,12 +144,13 @@ export class MerchantEngine {
       const why = [...q.capacity.missing.map((m) => m.description), ...q.capacity.shortfalls.map((s) => `${s.category}: ${s.can} plots a week, ${s.needed} needed`)];
       return { ...declined(`cannot supply the whole package (${why.length} gaps)`), quote: q };
     }
-    if (q.floor > terms.maxBid) return { ...declined(`our floor, £${q.floor.toLocaleString("en-GB")}, is above the highest bid allowed`), quote: q };
+    if (q.floor > terms.maxBid) return { ...declined("our lowest price for the package is above the highest bid allowed"), quote: q };
     const first = Math.min(q.bid, terms.maxBid);
-    note("priced", `Priced ${pkg.id}: bid £${first.toLocaleString("en-GB")}, floor £${q.floor.toLocaleString("en-GB")} (margin ${(q.working.margin * 100).toFixed(1)}%).`, { bid: first, floor: q.floor, working: q.working });
+    // The texts are what the merchant's activity panel shows; the floor and costs stay in the data, never in a text.
+    note("priced", `Priced ${pkg.id} on ${account.name}'s trade terms: a bid of £${first.toLocaleString("en-GB")}, above the pricing team's floor.`, { packageId: pkg.id, bid: first, floor: q.floor, working: q.working });
 
     const token = await this.venue.join(invite, q.floor, this.rules.name);
-    note("joined", `Joined the tender with the floor as the limit: Mattering refuses any bid below £${q.floor.toLocaleString("en-GB")}.`);
+    note("joined", "Joined the tender with the pricing team's floor as the limit: Mattering refuses any bid below it.");
     const bids: number[] = [];
     const open = await this.venue.waitForBidding(token);
     if (open !== "open") {
@@ -160,10 +161,10 @@ export class MerchantEngine {
       const below = Math.max(terms.minBid, q.floor - 8_000);
       try {
         await this.venue.bid(token, below);
-        note("error", `A bid of £${below.toLocaleString("en-GB")}, below the floor, was accepted: it should not have been.`);
+        note("error", "A test bid below the floor was accepted: it should not have been.", { amount: below });
         bids.push(below);
       } catch (error) {
-        note("refused", `Mattering refused a bid of £${below.toLocaleString("en-GB")}, below the floor: ${(error as Error).message}`);
+        note("refused", "Mattering refused a test bid below the pricing team's floor, as it should.", { amount: below, message: (error as Error).message });
       }
     }
     if (!bids.length) {
@@ -185,7 +186,7 @@ export class MerchantEngine {
       const share = this.options.bestAndFinalShare ?? 0.5;
       const improved = Math.max(q.floor, Math.floor((last - (last - q.floor) * share) / 100) * 100);
       if (improved >= last) {
-        note("best-and-final", `Invited to a best-and-final round: our bid of £${last.toLocaleString("en-GB")} stands, already at the floor.`);
+        note("best-and-final", `Invited to a best-and-final round: our bid of £${last.toLocaleString("en-GB")} stands; it cannot go lower.`);
         continue;
       }
       await this.venue.bid(token, improved);

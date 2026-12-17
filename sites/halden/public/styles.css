@@ -1,0 +1,59 @@
+/* Halden Builders Merchants: a fictional merchant's own look. */
+:root {
+  --green: #1f5135;
+  --green-dark: #163b27;
+  --sand: #f3efe4;
+  --brick: #a5432a;
+  --ink: #1d211f;
+  --muted: #5b625e;
+  --line: #d9d4c7;
+  --paper: #fbfaf6;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--green); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.demo-banner { margin: 0; padding: 8px 24px; background: var(--ink); color: #e9e6dd; font-size: 0.85rem; text-align: center; }
+.demo-banner a { color: #e9e6dd; }
+.masthead { background: var(--green); color: var(--sand); }
+.masthead .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; flex-wrap: wrap; }
+.brand { color: var(--sand); text-decoration: none; font-family: Georgia, serif; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.brand span:last-child { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 400; font-size: 0.95rem; opacity: 0.85; }
+.mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; background: var(--sand); color: var(--green); }
+nav a { color: var(--sand); text-decoration: none; margin-left: 20px; font-size: 0.95rem; }
+nav a:hover { text-decoration: underline; }
+.hero { padding: 48px 0 16px; max-width: 760px; }
+h1 { font-family: Georgia, serif; font-size: 2.3rem; line-height: 1.15; margin: 0 0 16px; color: var(--green-dark); }
+h2 { font-family: Georgia, serif; font-size: 1.6rem; margin: 48px 0 8px; color: var(--green-dark); }
+h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.muted { color: var(--muted); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { background: var(--sand); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sku { color: var(--muted); font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.tender { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 14px 16px; margin: 12px 0; }
+.tender header { margin-bottom: 6px; }
+.reason { margin: 4px 0; color: var(--brick); }
+.steps { margin: 8px 0 0; padding-left: 0; list-style: none; font-size: 0.93rem; }
+.step { padding: 3px 0; }
+.step time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.step.refused { color: var(--brick); }
+.pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--sand); margin-left: 6px; }
+.pill.won { background: var(--green); color: #fff; }
+.pill.bidding, .pill.pricing { background: #e7efe9; color: var(--green-dark); }
+.pill.declined, .pill.error, .pill.lost { background: #f3e2dc; color: #7c2f1c; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.cards article { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 16px; }
+code { font-family: ui-monospace, monospace; font-size: 0.88rem; background: var(--sand); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+footer { margin: 64px auto 32px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 700px) {
+  h1 { font-size: 1.8rem; }
+  nav a { margin: 0 14px 0 0; }
+}

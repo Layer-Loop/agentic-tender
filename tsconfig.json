@@ -12,5 +12,5 @@
     "types": ["node"],
     "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
-  "include": ["packages/*/src", "tests", "scripts"]
+  "include": ["packages/*/src", "sites/*/*.ts", "tests", "scripts"]
 }
