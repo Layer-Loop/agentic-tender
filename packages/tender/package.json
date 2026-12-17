@@ -1,0 +1,15 @@
+{
+  "name": "@agentic-tender/tender",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The package, the merchants' pricing rules and their pricing engine: shared by every site of the entry.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mcp": "./src/mattering-mcp.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "agentic-tender",
+  "private": true,
+  "type": "module",
+  "description": "A sealed tender for a housebuilder's materials package between builders' merchants' agents, settled in Mattering. An entry to the Open Agentic Web Challenge.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "tender:live": "tsx scripts/live-tender.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
