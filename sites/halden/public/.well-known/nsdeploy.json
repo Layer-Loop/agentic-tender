@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "halden_trade_agent",
+      "front_man": "trade_agent",
+      "aliases": [
+        "halden_trade_agent",
+        "trade_agent"
+      ],
+      "url": "halden_trade_agent"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
