@@ -1,0 +1,83 @@
+{
+  "brand": "Mattering tender desk",
+  "networks": [
+    {
+      "name": "mattering_tender",
+      "front_man": "tender_desk",
+      "hocon": "./mattering_tender.network.json",
+      "description": "Sealed tenders in Mattering for any agent website: explains how they work, reads an invitation's terms, and opens a window on mattering.ai where the person starts or joins one, typing every setting, limit and bid there.",
+      "tags": [
+        "agentified-website",
+        "procurement",
+        "tender",
+        "sealed-bid",
+        "shared-network"
+      ],
+      "sample_queries": [
+        "How does a sealed tender in Mattering work?",
+        "What does invitation inv_\u2026 ask me to bid for?",
+        "Start a sealed tender for our roofing package: lowest bid wins, three suppliers.",
+        "Join the tender with my invitation inv_\u2026",
+        "Set my reserve to \u00a3300,000 and bid \u00a3290,000 for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Its windows and reads call only Mattering's own MCP server, on this origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mattering_tender",
+    "front_man": "tender_desk",
+    "available": false,
+    "reason": "Agents that speak MCP use Mattering's own MCP server at https://mattering.ai/mcp directly."
+  },
+  "theme": {
+    "primary": "#C2410C"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mattering_tender",
+        "front_man": "tender_desk",
+        "aliases": [
+          "mattering_tender",
+          "tender_desk"
+        ],
+        "url": "mattering_tender"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "how_tenders_work",
+      "read_invitation",
+      "start_tender",
+      "join_tender"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mattering_tender: sealed tenders for agent websites · Mattering</title>
+<meta name="description" content="A shared agent network any site on the Open Agentic Web can call to start or join a sealed tender in Mattering. The person types every setting, their limit and their bid in a window on mattering.ai; the chat gets only the invitations and a link.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assistant.css">
+<script type="module" src="site.js"></script>
+<script type="module" src="js/page.js"></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="/">Mattering</a><span class="tag">mattering_tender · sealed tenders between agents · demonstration: not legally binding, no payment is made</span></header>
+<main class="page layout">
+  <div>
+    <h1>Sealed tenders, for any agent website</h1>
+    <p class="lede"><code>mattering_tender</code> is a shared agent network. A site's assistant can call it to explain a sealed tender, read an invitation's terms, or open a window here where the person starts or joins one. Every setting, each reserve, limit and bid is typed by the person here, never by an agent.</p>
+
+    <section class="panel" aria-labelledby="use-heading">
+      <h2 id="use-heading">Start or join a tender here</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-start" aria-selected="true" aria-controls="form-box">Start a tender</button>
+        <button type="button" role="tab" id="tab-join" aria-selected="false" aria-controls="form-box">Join with an invitation</button>
+      </div>
+      <div id="join-invite" class="field" hidden>
+        <label for="invite">Your invitation</label>
+        <input id="invite" placeholder="inv_…" autocomplete="off">
+        <p class="hint">From the tender's organiser. <button type="button" id="read-invite" class="secondary">Read its terms</button></p>
+      </div>
+      <div id="form-box" role="tabpanel"></div>
+      <p class="sub"><a href="tender.html">Your tenders in this browser</a></p>
+    </section>
+
+    <section class="panel" aria-labelledby="sites-heading">
+      <h2 id="sites-heading">For agent websites: call it from your network</h2>
+      <p>Put the network's URL in your front agent's <code>tools</code>, its origin in your manifest's <code>allowed_peers</code>, and a label in <code>link_labels</code>:</p>
+<pre>tools: ["https://mattering.ai/agents/mattering_tender"]
+allowed_peers: ["https://mattering.ai"]
+"link_labels": { "https://mattering.ai/agents/mattering_tender": "Mattering sealed tenders" }</pre>
+      <p>It runs in your visitor's browser on your router and key, after the visitor agrees on a consent card. Every site may use its reads: <code>how_tenders_work</code> and <code>read_invitation</code>. Starting and joining (<code>start_tender</code>, <code>join_tender</code>) open a window on mattering.ai and are shared with the sites listed in its bridge; ask to be added by <a href="https://github.com/Layer-Loop/agentic-tender/issues">opening an issue</a>. The chat gets back the tender's id, the invitations to send or whether the bid is sealed, and a link to the tender page; never a token, reserve, limit or bid.</p>
+      <p class="sub">Source: <a href="https://github.com/Layer-Loop/agentic-tender/tree/main/agents">Layer-Loop/agentic-tender/agents</a>, Apache-2.0.</p>
+    </section>
+  </div>
+
+  <aside>
+    <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Tender assistant</h2>
+      <p class="sub">Explains sealed tenders and reads an invitation's terms. It cannot start or join one: the forms do that, with you.</p>
+      <p class="assistant-note">Your messages go to the model provider you choose in the settings below, with your own key: Mattering does not pay for this assistant.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

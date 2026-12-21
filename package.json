@@ -20,7 +20,9 @@
     "check:elmbrook": "cd sites/elmbrook/public && node ../../../tools/agentify-website/scripts/build_network.mjs elmbrook_procurement.hocon --manifest agent-manifest.json --check",
     "build:assets": "tsx scripts/build-assets.ts",
     "dev:worker": "npm run build:assets && tsx scripts/dev-worker.ts",
-    "deploy": "npm run check:elmbrook && npm run build:assets && wrangler deploy"
+    "deploy": "npm run check:elmbrook && npm run build:assets && wrangler deploy",
+    "build:agents": "cd agents && node ../tools/agentify-website/scripts/build_network.mjs mattering_tender.hocon --manifest agent-manifest.json",
+    "check:agents": "cd agents && node ../tools/agentify-website/scripts/build_network.mjs mattering_tender.hocon --manifest agent-manifest.json --check"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

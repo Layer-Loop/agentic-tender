@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "mattering_tender",
+      "front_man": "tender_desk",
+      "aliases": [
+        "mattering_tender",
+        "tender_desk"
+      ],
+      "url": "mattering_tender"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
