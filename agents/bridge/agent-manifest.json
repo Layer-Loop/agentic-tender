@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "mattering_tender"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

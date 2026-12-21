@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "mattering_tender",
+  "front_man": "tender_desk",
+  "available": false,
+  "reason": "Agents that speak MCP use Mattering's own MCP server at https://mattering.ai/mcp directly."
+}

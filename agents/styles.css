@@ -1,0 +1,70 @@
+/* mattering_tender's pages and windows on mattering.ai: the site's own tokens, light and dark. */
+:root {
+  color-scheme: light dark;
+  --paper: #F4F5F5; --paper2: #EAEBEC; --surface: #FFFFFF;
+  --ink: #111317; --ink-soft: #5B5F66; --line: #D8DADC; --border: #8A8E96;
+  --brand: #C2410C; --brand-text: #A93A0B; --brand-sub: #FDF1EA;
+  --ok: #1A7454; --ok-sub: #E3F1EA; --danger: #B42318; --focus: #2563EB;
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E0F12; --paper2: #17191D; --surface: #1E2025;
+    --ink: #F2F1EC; --ink-soft: #9A9EA6; --line: #2A2D33; --border: #6B7079;
+    --brand: #FF7A3D; --brand-text: #FF8F5C; --brand-sub: #2A1A12;
+    --ok: #4CC38A; --ok-sub: #13241C; --danger: #FF7B6E; --focus: #7AA2FF;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--brand-text); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+code, pre { font-family: var(--mono); font-size: 0.85em; }
+pre { background: var(--paper2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+h1 { font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 10px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+h3 { font-size: 1.05rem; margin: 10px 0 6px; }
+
+.bar { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; font-size: 1.1rem; }
+.tag { color: var(--ink-soft); font-size: 0.85rem; }
+.page { max-width: 1180px; margin: 0 auto; padding: 24px; }
+.window { max-width: 640px; margin: 0 auto; padding: 20px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+.sub, .hint { color: var(--ink-soft); font-size: 0.88rem; margin: 4px 0 10px; }
+.lede { font-size: 1.1rem; color: var(--ink-soft); max-width: 62ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 0 0 16px; }
+.intro { margin-bottom: 14px; }
+.asked { background: var(--brand-sub); border-left: 3px solid var(--brand); padding: 8px 12px; border-radius: 6px; }
+
+form fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+legend { font-weight: 600; margin-bottom: 8px; }
+.field { margin: 0 0 12px; }
+.field label { display: block; font-weight: 500; margin-bottom: 4px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.agree { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
+.agree input { width: auto; margin-top: 5px; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 16px; background: var(--brand); color: #fff; cursor: pointer; }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+button:disabled { opacity: 0.55; cursor: progress; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.error { color: var(--danger); font-weight: 500; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 8px 0; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { margin: 0; }
+.invites { font-family: var(--mono); font-size: 0.9rem; }
+.confirmation h2 { color: var(--ok); }
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.tabs button[aria-selected="false"] { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.result h3 { color: var(--ok); }
+.state strong { font-weight: 600; }
+.tender header h2 { margin-bottom: 0; }
+
+/* The assistant, in the side column. */
+.assistant h2 { margin-bottom: 4px; }
+.assistant-note { font-size: 0.82rem; color: var(--ink-soft); }
