@@ -7,50 +7,51 @@
   <meta name="robots" content="noindex">
   <meta name="description" content="The order desk of Halden Builders Merchants, a fictional merchant: the internal screen where its pricing team sees what its agent did in a customer's sealed tender. A demonstration open to judges.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/desk.js"></script>
 </head>
 <body>
-  <p class="demo-strip">Demonstration: the internal order desk of Halden Builders Merchants, a fictional merchant, open without sign-in so judges can use it. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
+  <p class="demo-strip">Demo · Halden Builders Merchants is fictional, open without sign-in so judges can use it. Tenders run in <a href="https://mattering.ai">Mattering</a> and bind no one.</p>
   <header class="appbar">
-    <div class="appbar-name"><span class="mark" aria-hidden="true">H</span> Halden <span class="appbar-system">Order desk</span></div>
-    <div class="appbar-tools">
-      <label class="switch" title="The next invitation waits for you to set the floor and approve the bid, instead of the pricing engine. It applies to one tender.">
-        <input type="checkbox" id="price-yourself">
+    <div class="appbar-inner">
+      <div class="appbar-name"><span class="mark" aria-hidden="true">H</span><strong class="cap">Halden</strong><span class="appbar-system">Order desk</span></div>
+      <label class="switch">
+        <input type="checkbox" id="price-yourself" aria-describedby="price-yourself-note">
         <span class="switch-track" aria-hidden="true"></span>
         <span>Price the next tender yourself</span>
       </label>
-      <span class="appbar-user">Pricing team</span>
+      <span class="tag mid">Pricing team</span>
     </div>
   </header>
-  <p id="price-yourself-note" class="notice" hidden>The next invitation will wait for you: you set the floor Mattering holds Halden's bid to, and approve the bid. Turn it on before the customer opens its tender.</p>
+  <p id="price-yourself-note" class="notice" hidden><b>On:</b> the next invitation will wait for you. You set the floor Mattering holds Halden's bid to, and approve the bid. It applies to one tender; turn it on before the customer opens its tender.</p>
 
   <main class="desk">
-    <section class="col tenders" aria-labelledby="tenders-heading">
-      <h2 id="tenders-heading">Tenders</h2>
-      <p class="hint">Invitations from customers' buying systems, as Halden's agent received them.</p>
-      <ol id="tender-list" class="tender-list" aria-live="polite"><li class="empty">Loading…</li></ol>
-      <div class="agent-card-box">
-        <h3>Halden's agent</h3>
+    <aside class="col-tenders" aria-label="Tenders and our agent">
+      <section aria-labelledby="tenders-heading">
+        <h2 id="tenders-heading" class="lbl">Tenders</h2>
+        <ol id="tender-list" class="tender-list" aria-live="polite"><li class="list-empty">Loading…</li></ol>
+      </section>
+      <section class="card our-agent" aria-labelledby="agent-heading">
+        <h2 id="agent-heading" class="lbl">Our agent</h2>
         <p class="hint">The only public part of Halden here. Customers' agents find it by its card.</p>
-        <dl id="agent-addresses"></dl>
-      </div>
+        <div id="agent-addresses"></div>
+      </section>
+    </aside>
+
+    <section class="col-detail" aria-label="The selected tender">
+      <div id="detail"></div>
     </section>
 
-    <section class="col detail" aria-labelledby="detail-heading">
-      <h2 id="detail-heading" class="visually-hidden">Tender</h2>
-      <div id="detail"><p class="empty">No tender yet. When a customer's tender invites Halden, it appears here as it happens.</p></div>
-    </section>
-
-    <aside class="col traffic" aria-labelledby="traffic-heading">
-      <h2 id="traffic-heading">Agent traffic</h2>
-      <p class="hint">Requests that reached Halden's agent: A2A, MCP and the plain API.</p>
-      <ol id="traffic-list" class="traffic-list"><li class="empty">Nothing yet.</li></ol>
+    <aside class="card col-traffic" aria-labelledby="traffic-heading">
+      <h2 id="traffic-heading" class="lbl">Agent traffic</h2>
+      <p class="hint">Recent requests that reached our agent: A2A, MCP and the plain API, counted.</p>
+      <div id="traffic"></div>
     </aside>
   </main>
 
   <footer>
-    <p>Halden Builders Merchants is fictional, made for an entry to the Open Agentic Web Challenge. Its tenders run in <a href="https://mattering.ai">Mattering</a>. Source: <a href="https://github.com/Layer-Loop/agentic-tender">Layer-Loop/agentic-tender</a>.</p>
+    <p>Fictional, made for the Open Agentic Web Challenge. Tenders run in <a href="https://mattering.ai">Mattering</a> · <a href="https://github.com/Layer-Loop/agentic-tender">Source</a></p>
   </footer>
 </body>
 </html>
