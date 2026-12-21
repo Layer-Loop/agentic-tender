@@ -1,0 +1,84 @@
+{
+  "brand": "Elmbrook procurement assistant",
+  "networks": [
+    {
+      "name": "elmbrook_procurement",
+      "front_man": "procurement_assistant",
+      "hocon": "./elmbrook_procurement.network.json",
+      "description": "Elmbrook Homes' procurement assistant: reads the package and approved suppliers, asks the suppliers' agents about capacity and products, and starts the sealed tender once you confirm.",
+      "tags": [
+        "agentified-website",
+        "procurement",
+        "tender"
+      ],
+      "sample_queries": [
+        "Which of our approved suppliers can supply plots 41 to 80 on this schedule?",
+        "What does Halden stock for insulation, and at what list price?",
+        "What still stands before we can start the tender?",
+        "Start the tender with a two-minute bidding window."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://elmbrook.demo.mattering.ai/llm/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://halden.demo.mattering.ai",
+    "https://brannock.demo.mattering.ai",
+    "https://sorrel.demo.mattering.ai"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "An internal system: no other site calls this network, and it shares no actions. Its assistant may ask only Elmbrook's approved suppliers' agents, each after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "elmbrook_procurement",
+    "front_man": "procurement_assistant",
+    "available": false,
+    "reason": "Elmbrook procurement is an internal system: its assistant runs in its own people's browsers and offers nothing to other sites."
+  },
+  "theme": {
+    "primary": "#23395b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "elmbrook_procurement",
+        "front_man": "procurement_assistant",
+        "aliases": [
+          "elmbrook_procurement",
+          "procurement_assistant"
+        ],
+        "url": "elmbrook_procurement"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "procurement_state",
+      "check_capacity",
+      "start_tender"
+    ]
+  }
+}
