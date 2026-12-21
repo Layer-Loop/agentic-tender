@@ -12,17 +12,21 @@
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="js/procurement.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="js/drawer.js"></script>
 </head>
 <body>
-  <p class="demo-strip">Demonstration: the internal procurement system of Elmbrook Homes, a fictional housebuilder, shown openly for judging. A real one sits behind sign-in. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
+  <p class="demo-strip">Demonstration: the internal procurement system of Elmbrook Homes, a fictional housebuilder, open without sign-in so judges can use it. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
   <header class="appbar">
     <div class="appbar-name"><span class="mark" aria-hidden="true">E</span> Elmbrook <span class="appbar-system">Procurement</span></div>
-    <label class="appbar-user">Signed in as
-      <select id="role">
-        <option value="head">Nadia, head of procurement</option>
-        <option value="director">Commercial director</option>
-      </select>
-    </label>
+    <div class="appbar-tools">
+      <button id="assistant-toggle" type="button" class="appbar-button" aria-controls="assistant-drawer" aria-expanded="false">Ask the assistant</button>
+      <label class="appbar-user">Signed in as
+        <select id="role">
+          <option value="head">Nadia, head of procurement</option>
+          <option value="director">Commercial director</option>
+        </select>
+      </label>
+    </div>
   </header>
 
   <main id="procurement" class="workspace">
@@ -85,28 +89,31 @@
     </div>
 
     <aside class="side">
-      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Procurement assistant</h2>
-        <p class="sub">Reads the package and suppliers, asks the suppliers' agents about capacity, and starts the tender once you confirm. It never sets or sees the ceiling.</p>
-        <p class="assistant-note">Your messages and this page's data go to the model provider shown in the settings below. You confirm anything that cannot be undone before it happens.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>
 
       <section class="card traffic" aria-labelledby="traffic-heading">
         <h2 id="traffic-heading">Agent traffic</h2>
-        <p class="sub">Every call Elmbrook's system made: A2A to a supplier's agent, MCP to Mattering.</p>
+        <p class="sub">Every call Elmbrook's system makes, live as you work through the steps: A2A to a supplier's agent, MCP to Mattering.</p>
         <ol id="traffic-list" class="traffic-list"><li class="empty">Nothing yet.</li></ol>
       </section>
     </aside>
   </main>
+
+  <aside id="assistant-drawer" class="drawer" aria-label="Procurement assistant" data-open="false">
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <div class="drawer-head"><h2 id="assistant-heading">Procurement assistant</h2><button id="assistant-close" type="button" class="drawer-close" aria-label="Close the assistant">Close</button></div>
+      <p class="sub">Another way through the same steps: it reads the package and suppliers, asks the suppliers' agents about capacity and what they stock, and starts the tender once you confirm. It never sets or sees the ceiling.</p>
+      <p class="assistant-note">Your messages and this page's data go to the model provider shown in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </aside>
 
   <dialog id="start-dialog" aria-labelledby="start-dialog-title">
     <h2 id="start-dialog-title">Start this tender?</h2>

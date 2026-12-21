@@ -42,7 +42,7 @@ td .sub { margin: 0; }
 .appbar-user { font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
 .appbar-user select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); background: var(--navy-dark); color: #fff; }
 
-.workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; padding: 16px 20px; align-items: start; }
+.workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px 20px; align-items: start; }
 .work, .side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -122,10 +122,28 @@ footer { padding: 10px 20px 18px; color: var(--muted); font-size: 0.8rem; }
   .workspace { grid-template-columns: 1fr; }
 }
 
-/* The assistant in the side column: chat above, its agents below; overrides assistant.css. */
-.side .assistant { margin-top: 0; }
-.side .assistant-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
-.side #assistant-status { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
-.side .assistant-panels { grid-template-columns: 1fr; }
-.side #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
-.side [data-ns-slot="agents"] { max-height: 160px; overflow: auto; }
+/* The agent traffic stays in view beside the steps. */
+.side { position: sticky; top: 16px; }
+.side .traffic-list { max-height: calc(100vh - 150px); }
+@media (max-width: 1000px) {
+  .side { position: static; }
+  .side .traffic-list { max-height: 420px; }
+}
+
+/* The assistant: a drawer from the right, closed until "Ask the assistant". It stays in the
+   page while closed, so the runtime boots as usual; hidden, it takes no focus. Overrides
+   assistant.css. */
+.appbar-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.appbar-button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 5px 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; cursor: pointer; }
+.appbar-button:hover, .appbar-button[aria-expanded="true"] { background: var(--navy-dark); }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: min(460px, 100vw); overflow-y: auto; padding: 16px 18px; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(23, 40, 67, 0.18); transform: translateX(100%); visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s; }
+.drawer[data-open="true"] { transform: none; visibility: visible; transition: transform 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer[data-open="true"] { transition: none; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.drawer-close { font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.drawer .assistant { margin-top: 0; }
+.drawer .assistant-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
+.drawer #assistant-status { font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; }
+.drawer .assistant-panels { grid-template-columns: 1fr; }
+.drawer #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(560px, calc(100vh - 260px)); min-height: 320px; }
+.drawer [data-ns-slot="agents"] { max-height: 160px; overflow: auto; }
