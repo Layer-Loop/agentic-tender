@@ -1,5 +1,4 @@
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
-.assistant { margin-top: 48px; }
 
 /* The runtime reads these variables for its chat, settings and agent panels.
    The chat background below also uses --ns-bg. White text sits on --ns-primary (the
@@ -7,30 +6,30 @@
    (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
    --ns-accent also underlines the chat header. */
 #agent-app {
-  --ns-font: "Segoe UI", system-ui, sans-serif;
-  --ns-bg: #ffffff;
-  --ns-fg: #1b2230;
-  --ns-primary: #23395b;
-  --ns-accent: #a3561f;
-  --ns-border: #d8dce4;
+  --ns-font: "Manrope", system-ui, sans-serif;
+  --ns-bg: #f4f2ec;
+  --ns-fg: #1b2420;
+  --ns-primary: #1f4d3a;
+  --ns-accent: #8c3b1e;
+  --ns-border: #e2ded4;
   --ns-panelbg: #ffffff;
-  --ns-msgbg: #f2f4f7;
-  --ns-muted: #5a6273;
+  --ns-msgbg: #ffffff;
+  --ns-muted: #5f6a64;
+  --ns-radius: 14px;
 }
 
-.assistant-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-/* Set the height once the runtime has mounted the chat, so a failed load leaves no
-   empty box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+/* In the drawer the chat fills the height between the notes and the suggestions
+   (styles.css); partner agents and settings fold away under it. */
 /* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
    --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
+/* The design's bubbles: white with a hairline for the assistant, green for the visitor,
+   each with one squared corner; a rounded input and Send. */
+#agent-app .ns-msg.bot { border: 1px solid var(--ns-border); border-radius: 14px 14px 14px 4px; }
+#agent-app .ns-msg.user { border-radius: 14px 14px 4px 14px; }
+#agent-app .ns-inputbar { background: #ffffff; padding: 12px 16px; }
+#agent-app .ns-inputbar input { min-height: 44px; border: 1.5px solid var(--ns-border); border-radius: 999px; padding: 0 16px; }
+#agent-app .ns-inputbar button { min-height: 44px; border-radius: 999px; padding: 0 18px; }
 
 /* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
 #agent-app input[type="checkbox"],
@@ -75,21 +74,27 @@
 /* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
-body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
-body > dialog button { margin-right: 8px; }
+body > dialog:not(.sheet) h2 { margin: 0 0 12px; font: 800 1.35rem/1.3 Manrope, system-ui, sans-serif; letter-spacing: -0.02em; }
+body > dialog:not(.sheet) button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #e2ded4; border-radius: 16px; padding: 24px; font: 15px/1.5 Manrope, system-ui, sans-serif; color: #1b2420; box-shadow: 0 12px 32px rgba(27, 36, 32, 0.18); }
+.assistant-review button { font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 0; background: #1f4d3a; color: #fff; cursor: pointer; }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }
 .assistant-review details { margin: 12px 0; }
 .assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+.assistant-review .assistant-decline { background: #ffffff; color: inherit; border: 1.5px solid #e2ded4; }
 
 @media (max-width: 760px) {
-  .assistant-panels { grid-template-columns: 1fr; }
   /* On a phone, each detail goes under its label, so an email is not split. */
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* In the drawer, the drawer's own heading names the assistant: the chat header keeps only
+   the model's status and the developer switch. */
+.drawer #agent-app .ns-title,
+.drawer #agent-app .ns-breadcrumb { display: none; }
+.drawer #agent-app .ns-header { padding: 8px 16px; gap: 8px; justify-content: space-between; }

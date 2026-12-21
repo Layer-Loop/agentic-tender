@@ -21,3 +21,15 @@ if (drawer && toggle) {
   // A link to #assistant opens it.
   if (location.hash === "#assistant") setOpen(true, { focus: false });
 }
+
+// The suggested questions under the chat: each one sends its words, as if typed.
+for (const button of document.querySelectorAll("#suggestions button")) {
+  button.addEventListener("click", () => {
+    const input = document.querySelector("#ns-input");
+    const send = document.querySelector("#ns-send");
+    if (!input || !send || send.disabled) return;
+    input.value = button.textContent;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    send.click();
+  });
+}

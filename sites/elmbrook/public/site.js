@@ -53,8 +53,11 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
+        ? "Assistant needs your AI provider key. Add it under \"Model and settings\" below the chat."
         : "Assistant connected to this page.";
+      // The settings fold away under the chat; open them when they need the visitor.
+      if (needsKey) document.querySelector("#assistant-more")?.setAttribute("open", "");
+      document.querySelector("#suggestions")?.removeAttribute("hidden");
       if (!needsKey) {
         AssistantMount.greet();
       }
