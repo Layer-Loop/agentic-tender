@@ -77,7 +77,39 @@ export function merchantServer(desk: MerchantDesk, options: ServerOptions) {
 
   const a2a = a2aServer(desk, { origin: options.origin, description: options.description });
 
+  /** What reached the agent, in a line for the order desk's traffic view. */
+  async function describe(request: Request, response: Response): Promise<{ via: string; request: string; outcome: string } | undefined> {
+    const path = new URL(request.url).pathname;
+    if (request.method === "OPTIONS") return undefined;
+    const body = async (r: Request | Response) => (await r.clone().json().catch(() => ({}))) as any;
+    if (path === "/.well-known/agent-card.json") return { via: "A2A", request: "agent card read", outcome: String(response.status) };
+    if (path === "/a2a") {
+      const [req, res] = [await body(request), await body(response)];
+      const skill = req?.params?.message?.parts?.find?.((x: any) => x && typeof x.data === "object")?.data?.skill;
+      const outcome = res?.error ? `refused: ${res.error.message}` : res?.result?.task ? res.result.task.status.state.replace("TASK_STATE_", "").toLowerCase() : res?.result?.status ? res.result.status.state.replace("TASK_STATE_", "").toLowerCase() : "answered";
+      return { via: "A2A", request: `${req?.method ?? "?"}${skill ? ` · ${String(skill).slice(0, 30)}` : ""}`, outcome: outcome.slice(0, 160) };
+    }
+    if (path === "/mcp") {
+      const req = await body(request);
+      if (req?.method !== "tools/call") return undefined;
+      const res = await body(response);
+      return { via: "MCP", request: `tool · ${String(req.params?.name ?? "?").slice(0, 40)}`, outcome: res?.result?.isError ? "refused" : res?.error ? `error: ${res.error.message}` : "answered" };
+    }
+    if (path.startsWith("/api/")) return { via: "HTTP", request: `${request.method} ${path.replace(/tnd_[0-9a-f]{16}/, "{tender}")}`, outcome: String(response.status) };
+    return undefined;
+  }
+
   return async function fetch(request: Request): Promise<Response | undefined> {
+    const copy = request.clone();
+    const response = await answer(request);
+    if (response) {
+      const line = await describe(copy, response).catch(() => undefined);
+      if (line) await desk.logTraffic({ ...line, from: desk.customerOf(callerOf(copy))?.name ?? "anyone" });
+    }
+    return response;
+  };
+
+  async function answer(request: Request): Promise<Response | undefined> {
     const viaA2A = await a2a(request);
     if (viaA2A) return viaA2A;
     const url = new URL(request.url);
@@ -115,5 +147,5 @@ export function merchantServer(desk: MerchantDesk, options: ServerOptions) {
       return t ? json(t, 200, cors) : json({ error: "no such tender" }, 404, cors);
     }
     return json({ error: "not found" }, 404, cors);
-  };
+  }
 }

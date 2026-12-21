@@ -1,7 +1,0 @@
-{
-  "protocol": "nsdeploy-agent-mcp/v1",
-  "network": "halden_trade_agent",
-  "front_man": "trade_agent",
-  "available": false,
-  "reason": "The agent network runs in the visitor's browser. Halden's own MCP server, with the tools products, capacity, receive_invitation and award_status, is at /mcp on this site."
-}

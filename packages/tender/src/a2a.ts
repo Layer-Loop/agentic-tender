@@ -34,6 +34,7 @@ interface Message {
 /** How a tender's state reads as an A2A task's. */
 const STATES: Record<TenderView["state"], TaskState> = {
   pricing: "TASK_STATE_WORKING",
+  "awaiting pricing": "TASK_STATE_WORKING",
   bidding: "TASK_STATE_WORKING",
   won: "TASK_STATE_COMPLETED",
   lost: "TASK_STATE_COMPLETED",

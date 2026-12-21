@@ -56,7 +56,7 @@ export interface Venue {
 /** One line of the merchant's activity panel. */
 export interface Activity {
   at: string;
-  kind: "invitation" | "declined" | "priced" | "joined" | "refused" | "sealed" | "best-and-final" | "result" | "error";
+  kind: "invitation" | "declined" | "awaiting" | "priced" | "joined" | "refused" | "sealed" | "best-and-final" | "result" | "error";
   text: string;
   data?: Record<string, unknown>;
 }
@@ -73,7 +73,28 @@ export function customerFor(rules: MerchantRules, caller: Caller): string | unde
   return rules.accounts.find((a) => (caller.origin !== undefined && a.origins.includes(caller.origin)) || (caller.keyHash !== undefined && a.keyHashes.includes(caller.keyHash)))?.customer;
 }
 
+/** What the engine worked out, put to the merchant's pricing team when it prices a tender by hand. */
+export interface PricingProposal {
+  packageId: string;
+  customer: string;
+  /** The engine's own bid and floor, from the merchant's rules. */
+  bid: number;
+  floor: number;
+  working: Quote["working"];
+  /** The tender's range: a bid must fall within it. */
+  minBid: number;
+  maxBid: number;
+}
+
+/** The pricing team's answer: the floor Mattering will hold the bid to, and the bid; or no bid. */
+export type PricingDecision = { floor: number; bid: number; by: string } | { decline: string; by: string };
+
 export interface EngineOptions {
+  /**
+   * Price by hand: the engine works out its bid and floor, then waits for the merchant's pricing team, who may change
+   * either or decline. Without it, the engine bids on its rules alone.
+   */
+  price?: (proposal: PricingProposal) => Promise<PricingDecision>;
   /** List price rises to apply, by category (a scenario: prices up since the last price file). */
   rises?: ListRises;
   /** In a best-and-final round: the share of the way from its last bid down to the floor it goes. Default 0.5. */
@@ -144,12 +165,22 @@ export class MerchantEngine {
       const why = [...q.capacity.missing.map((m) => m.description), ...q.capacity.shortfalls.map((s) => `${s.category}: ${s.can} plots a week, ${s.needed} needed`)];
       return { ...declined(`cannot supply the whole package (${why.length} gaps)`), quote: q };
     }
-    if (q.floor > terms.maxBid) return { ...declined("our lowest price for the package is above the highest bid allowed"), quote: q };
-    const first = Math.min(q.bid, terms.maxBid);
+    let floor = q.floor;
+    let first = Math.min(q.bid, terms.maxBid);
+    let pricedBy = "the pricing engine";
+    if (this.options.price) {
+      note("awaiting", `Priced ${pkg.id} on ${account.name}'s trade terms; waiting for the pricing team to set the floor and approve the bid.`, { packageId: pkg.id, bid: first, floor: q.floor, working: q.working, minBid: terms.minBid, maxBid: terms.maxBid });
+      const decision = await this.options.price({ packageId: pkg.id, customer: account.name, bid: first, floor: q.floor, working: q.working, minBid: terms.minBid, maxBid: terms.maxBid });
+      if ("decline" in decision) return { ...declined(`the pricing team chose not to bid (${decision.by}): ${decision.decline}`), quote: q };
+      // The team's figures, kept within the tender's range and never a bid below its own floor.
+      floor = Math.min(Math.max(Math.round(decision.floor), terms.minBid), terms.maxBid);
+      first = Math.min(Math.max(Math.round(decision.bid), floor), terms.maxBid);
+      pricedBy = decision.by;
+    } else if (q.floor > terms.maxBid) return { ...declined("our lowest price for the package is above the highest bid allowed"), quote: q };
     // The texts are what the merchant's activity panel shows; the floor and costs stay in the data, never in a text.
-    note("priced", `Priced ${pkg.id} on ${account.name}'s trade terms: a bid of £${first.toLocaleString("en-GB")}, above the pricing team's floor.`, { packageId: pkg.id, bid: first, floor: q.floor, working: q.working });
+    note("priced", `Priced ${pkg.id} on ${account.name}'s trade terms: a bid of £${first.toLocaleString("en-GB")}, above the floor. Set by ${pricedBy}.`, { packageId: pkg.id, bid: first, floor, engineBid: Math.min(q.bid, terms.maxBid), engineFloor: q.floor, working: q.working, pricedBy });
 
-    const token = await this.venue.join(invite, q.floor, this.rules.name);
+    const token = await this.venue.join(invite, floor, this.rules.name);
     note("joined", "Joined the tender with the pricing team's floor as the limit: Mattering refuses any bid below it.");
     const bids: number[] = [];
     const open = await this.venue.waitForBidding(token);
@@ -158,7 +189,7 @@ export class MerchantEngine {
       return { decision: "bid", quote: q, bids, result: { state: open }, activity };
     }
     if (this.options.tryBelowFloor) {
-      const below = Math.max(terms.minBid, q.floor - 8_000);
+      const below = Math.max(terms.minBid, floor - 8_000);
       try {
         await this.venue.bid(token, below);
         note("error", "A test bid below the floor was accepted: it should not have been.", { amount: below });
@@ -184,14 +215,14 @@ export class MerchantEngine {
       // Best and final: part of the way from the last bid to the floor, as the rules say, and never worse.
       const last = status.yourBidBefore ?? bids.at(-1)!;
       const share = this.options.bestAndFinalShare ?? 0.5;
-      const improved = Math.max(q.floor, Math.floor((last - (last - q.floor) * share) / 100) * 100);
+      const improved = Math.max(floor, Math.floor((last - (last - floor) * share) / 100) * 100);
       if (improved >= last) {
         note("best-and-final", `Invited to a best-and-final round: our bid of £${last.toLocaleString("en-GB")} stands; it cannot go lower.`);
         continue;
       }
       await this.venue.bid(token, improved);
       bids.push(improved);
-      note("best-and-final", `Best and final: sealed £${improved.toLocaleString("en-GB")}, down from £${last.toLocaleString("en-GB")}.`);
+      note("best-and-final", `Best and final: sealed £${improved.toLocaleString("en-GB")}, down from £${last.toLocaleString("en-GB")}.`, { amount: improved });
     }
   }
 }

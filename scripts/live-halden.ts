@@ -1,7 +1,7 @@
 /**
  * Halden's server end to end against Mattering's hosted MCP, in this process: Elmbrook's code
  * starts the tender and sends Halden its invitation over HTTP with the key Halden issued it;
- * Brannock & Vale's engine bids directly; the activity panel is read while the tender runs
+ * Brannock & Vale's engine bids directly; Halden's public tender view is read while the tender runs
  * (amounts hidden) and after (Halden's bid and the winner, never its floor).
  *
  *   npx tsx scripts/live-halden.ts

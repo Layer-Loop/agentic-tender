@@ -15,8 +15,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "tender:live": "tsx scripts/live-tender.ts",
     "dev": "tsx scripts/dev.ts",
-    "build:halden": "cd sites/halden/public && node ../../../tools/agentify-website/scripts/build_network.mjs halden_trade_agent.hocon --manifest agent-manifest.json",
-    "check:halden": "cd sites/halden/public && node ../../../tools/agentify-website/scripts/build_network.mjs halden_trade_agent.hocon --manifest agent-manifest.json --check"
+    "tender:a2a": "tsx scripts/live-a2a.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
