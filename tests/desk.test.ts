@@ -95,7 +95,8 @@ test("price it yourself: the next tender waits for the pricing team, whose floor
   // The public view says only that it is waiting.
   const pub = (await call("GET", `/api/tenders/${ref}`)).body;
   assert.equal(pub.state, "awaiting pricing");
-  assert.ok(!JSON.stringify(pub).match(/\d{6}|\d{3},\d{3}/), JSON.stringify(pub));
+  // Amounts only: the reference is random hex, which can hold six digits in a row.
+  assert.ok(!JSON.stringify({ ...pub, reference: undefined }).match(/\b\d{6}\b|\d{3},\d{3}/), JSON.stringify(pub));
   // Checked before it reaches the engine.
   assert.equal((await call("POST", `/desk/api/tenders/${ref}/decision`, { body: { floor: 320_000, bid: 310_000 } })).status, 400);
   assert.equal((await call("POST", `/desk/api/tenders/${ref}/decision`, { body: { floor: 320_000, bid: 410_000 } })).status, 400);

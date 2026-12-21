@@ -205,6 +205,8 @@ export class MerchantDesk {
               });
               const decision = await new Promise<PricingDecision>((resolve) => {
                 const timer = setTimeout(() => resolve({ decline: "no decision within the pricing window", by: "the order desk" }), window);
+                // In Node, a tender waiting for its pricing team does not keep the process alive on its own.
+                (timer as { unref?: () => void }).unref?.();
                 this.pending.set(record.reference, (d) => {
                   clearTimeout(timer);
                   resolve(d);
