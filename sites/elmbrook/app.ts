@@ -39,11 +39,11 @@ function pairs(spec: string | undefined, what: string): Record<string, string> {
   return out;
 }
 
-export function elmbrookApp(env: ElmbrookEnv, host: { runLater?: (w: Promise<unknown>) => void } = {}) {
+export function elmbrookApp(env: ElmbrookEnv, host: { runLater?: (w: Promise<unknown>) => void; /** How Elmbrook's server reaches the suppliers' agents: fetch, unless hosted. */ fetchFn?: typeof fetch } = {}) {
   const origins = pairs(env.SUPPLIERS, "SUPPLIERS");
   const keys = pairs(env.SUPPLIER_KEYS, "SUPPLIER_KEYS");
   const suppliers: Supplier[] = Object.entries(origins).map(([id, origin]) => ({ id, origin, ...(keys[id] ? { key: keys[id] } : {}) }));
-  const desk = new BuyerDesk({ buyer: ELMBROOK, pkg: LARKFIELD_RISE_2, suppliers, ...(env.MCP_URL ? { mcpUrl: env.MCP_URL } : {}), ...(host.runLater ? { runLater: host.runLater } : {}) });
+  const desk = new BuyerDesk({ buyer: ELMBROOK, pkg: LARKFIELD_RISE_2, suppliers, ...(env.MCP_URL ? { mcpUrl: env.MCP_URL } : {}), ...(host.runLater ? { runLater: host.runLater } : {}), ...(host.fetchFn ? { fetchFn: host.fetchFn } : {}) });
   const access = !env.PROCUREMENT_ACCESS || env.PROCUREMENT_ACCESS === "open" ? ("open" as const) : { keyHash: env.PROCUREMENT_ACCESS };
   const api = buyerServer(desk, { origin: env.SITE_ORIGIN, access });
   const proxy = llmProxy({ base: "/llm/v1", model: MODEL, origins: [env.SITE_ORIGIN], ...(env.ANTHROPIC_API_KEY ? { apiKey: env.ANTHROPIC_API_KEY } : {}) });

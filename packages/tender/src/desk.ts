@@ -99,6 +99,40 @@ export function memoryStore(): DeskStore {
   };
 }
 
+/** Where a hosted desk keeps its data: a Durable Object's storage, or anything with the same get and put. */
+export interface KeyValue {
+  get<T>(key: string): Promise<T | undefined>;
+  put(key: string, value: unknown): Promise<void>;
+}
+
+/**
+ * A store kept in memory and written through to durable storage, which it reads once at the start. One
+ * writer only, as in a Durable Object: every record under "t:<reference>", the settings and the traffic
+ * under their own keys.
+ */
+export async function durableStore(kv: KeyValue & { list<T>(options: { prefix: string }): Promise<Map<string, T>> }): Promise<DeskStore> {
+  const memory = memoryStore();
+  for (const record of (await kv.list<TenderRecord>({ prefix: "t:" })).values()) await memory.put(record);
+  const settings = await kv.get<DeskSettings>("settings");
+  if (settings) await memory.putSettings(settings);
+  for (const entry of ((await kv.get<TrafficEntry[]>("traffic")) ?? []).reverse()) await memory.log(entry);
+  return {
+    ...memory,
+    put: async (record) => {
+      await memory.put(record);
+      await kv.put(`t:${record.reference}`, record);
+    },
+    putSettings: async (s) => {
+      await memory.putSettings(s);
+      await kv.put("settings", s);
+    },
+    log: async (entry) => {
+      await memory.log(entry);
+      await kv.put("traffic", await memory.traffic(TRAFFIC_KEPT));
+    },
+  };
+}
+
 /** How long the pricing team has to price a tender by hand before the desk declines it. */
 export const PRICING_WINDOW_MS = 10 * 60_000;
 
