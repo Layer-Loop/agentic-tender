@@ -299,7 +299,7 @@ function wire() {
   });
   document.querySelector("#reset-button").addEventListener("click", async () => {
     const r = await page.reset();
-    say("#start-note", r.ok ? "Cleared: ask the suppliers again and set a new ceiling." : r.reason, r.ok ? "" : "error");
+    say("#start-note", r.ok ? "Started over: ask the suppliers again and set a new ceiling. Past tenders stay in Mattering's public log." : r.reason, r.ok ? "" : "error");
     await page.refresh();
   });
   page.refresh();

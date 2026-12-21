@@ -10,7 +10,7 @@
  *   POST /procurement/api/ceiling           {amount}: set by the head of procurement
  *   POST /procurement/api/ceiling/decision  {approve, reason?}: the commercial director
  *   POST /procurement/api/tenders           {biddingSeconds?, by?}: start the tender
- *   POST /procurement/api/reset             clear the capacity answers and the ceiling
+ *   POST /procurement/api/reset             clear the capacity answers, the ceiling, past tenders and the traffic
  *
  * Access: "open" for the demonstration (the page says it is an internal system shown
  * openly), or the hash of a key sent as Authorization: Bearer.
