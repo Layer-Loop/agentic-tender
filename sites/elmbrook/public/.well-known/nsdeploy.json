@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "elmbrook_procurement",
+      "front_man": "procurement_assistant",
+      "aliases": [
+        "elmbrook_procurement",
+        "procurement_assistant"
+      ],
+      "url": "elmbrook_procurement"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

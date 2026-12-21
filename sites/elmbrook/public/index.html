@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elmbrook procurement</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="The procurement system of Elmbrook Homes, a fictional housebuilder: its package, approved suppliers and their agents, the ceiling and its approval, and a sealed tender between the suppliers' agents. A demonstration open to judges.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="js/procurement.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="demo-strip">Demonstration: the internal procurement system of Elmbrook Homes, a fictional housebuilder, shown openly for judging. A real one sits behind sign-in. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
+  <header class="appbar">
+    <div class="appbar-name"><span class="mark" aria-hidden="true">E</span> Elmbrook <span class="appbar-system">Procurement</span></div>
+    <label class="appbar-user">Signed in as
+      <select id="role">
+        <option value="head">Nadia, head of procurement</option>
+        <option value="director">Commercial director</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="procurement" class="workspace">
+    <div class="work">
+      <section class="card" aria-labelledby="package-heading">
+        <div class="card-head"><h2 id="package-heading"><span class="step">1</span> Package</h2><span class="sub">Elmbrook's own data</span></div>
+        <h3 id="package-title">Loading…</h3>
+        <dl id="package-facts" class="facts"></dl>
+        <details>
+          <summary>Bill of materials: <span id="package-lines-count"></span></summary>
+          <table id="package-lines" class="lines"><thead><tr><th>Category</th><th>Line</th><th class="num">Quantity</th><th>Unit</th></tr></thead><tbody></tbody></table>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="suppliers-heading">
+        <div class="card-head"><h2 id="suppliers-heading"><span class="step">2</span> Approved suppliers and their agents</h2><button id="capacity-button" type="button" class="secondary">Ask their agents about capacity</button></div>
+        <p class="sub">Elmbrook's approved merchants. Each publishes an agent, found by its agent card; the system asks each one, over A2A, whether it can supply the whole package on the schedule.</p>
+        <ul id="supplier-list" class="suppliers"></ul>
+        <p id="capacity-note" class="form-note" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="ceiling-heading">
+        <div class="card-head"><h2 id="ceiling-heading"><span class="step">3</span> Ceiling</h2><span class="sub">People only: no assistant action sets or approves it</span></div>
+        <p class="sub">The most Elmbrook will pay for the whole package, delivered on the schedule. In Mattering it becomes the tender's private reserve: sealed before any bid, never shown to the suppliers, enforced at the opening. <span id="ceiling-limit"></span></p>
+        <div id="ceiling-status"></div>
+        <form id="ceiling-form" class="inline-form">
+          <label>Ceiling, £ <input name="amount" type="number" inputmode="numeric" min="250000" max="400000" step="100" value="340000" required></label>
+          <button type="submit">Set the ceiling</button>
+        </form>
+        <p id="ceiling-note" class="form-note" role="status"></p>
+        <p id="approver-idle" class="sub" hidden>Nothing waits for your approval.</p>
+        <div id="approval-box" class="approval" hidden>
+          <h3>Approve this ceiling?</h3>
+          <p>Nadia set a ceiling of <strong id="approval-amount"></strong> for the Larkfield Rise phase 2 package, above her own approval limit.</p>
+          <div class="inline-form">
+            <button id="approve" type="button">Approve</button>
+            <input id="refuse-reason" type="text" maxlength="200" placeholder="Reason, if you refuse">
+            <button id="refuse" type="button" class="secondary">Refuse</button>
+          </div>
+          <p id="approval-note" class="form-note" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="start-heading">
+        <div class="card-head"><h2 id="start-heading"><span class="step">4</span> Terms and start</h2></div>
+        <p class="sub">A sealed reverse tender in Mattering: each invited supplier's agent seals one bid; nobody, Elmbrook included, can read a bid until a public clock opens them all together; the lowest bid within the ceiling wins.</p>
+        <ul id="readiness" class="readiness"></ul>
+        <div class="inline-form">
+          <label>Bidding window <select id="window"><option value="60">60 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
+          <button id="start-button" type="button" disabled>Start the tender…</button>
+          <button id="reset-button" type="button" class="link">Start over</button>
+        </div>
+        <p id="start-note" class="form-note" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="tender-heading">
+        <div class="card-head"><h2 id="tender-heading"><span class="step">5</span> Tender and result</h2><span class="sub">From Mattering, as the organiser sees it</span></div>
+        <div id="tender" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Procurement assistant</h2>
+        <p class="sub">Reads the package and suppliers, asks the suppliers' agents about capacity, and starts the tender once you confirm. It never sets or sees the ceiling.</p>
+        <p class="assistant-note">Your messages and this page's data go to the model provider shown in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section class="card traffic" aria-labelledby="traffic-heading">
+        <h2 id="traffic-heading">Agent traffic</h2>
+        <p class="sub">Every call Elmbrook's system made: A2A to a supplier's agent, MCP to Mattering.</p>
+        <ol id="traffic-list" class="traffic-list"><li class="empty">Nothing yet.</li></ol>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="start-dialog" aria-labelledby="start-dialog-title">
+    <h2 id="start-dialog-title">Start this tender?</h2>
+    <p>Mattering opens a sealed tender for the package below, and Elmbrook's system invites each supplier listed. Once a supplier bids, the tender cannot be withdrawn.</p>
+    <dl id="start-details" class="facts"></dl>
+    <div class="inline-form end">
+      <button id="start-cancel" type="button" class="secondary">Don't start</button>
+      <button id="start-confirm" type="button">Start the tender</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <p>Elmbrook Homes is fictional, made for an entry to the Open Agentic Web Challenge. Its tenders run in <a href="https://mattering.ai">Mattering</a>. Source: <a href="https://github.com/Layer-Loop/agentic-tender">Layer-Loop/agentic-tender</a>.</p>
+  </footer>
+</body>
+</html>

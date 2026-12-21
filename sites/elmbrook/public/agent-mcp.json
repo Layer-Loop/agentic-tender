@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "elmbrook_procurement",
+  "front_man": "procurement_assistant",
+  "available": false,
+  "reason": "Elmbrook procurement is an internal system: its assistant runs in its own people's browsers and offers nothing to other sites."
+}
