@@ -39,6 +39,8 @@ The sites, in `sites/`:
 | `brannock` | Brannock & Vale: its agent only. The address answers with a pointer to its agent card. A merchant that connected its existing systems to an agent and changed nothing else. |
 | `sorrel` | Sorrel Timber Distribution: its agent only. It supplies timber and sheet, not the whole package, and says so when asked. |
 
+`worker/index.ts` is the hosted version: all four sites from one Cloudflare Worker, each on its own address under `demo.mattering.ai` and each in its own Durable Object, which keeps the site's tenders, settings and agent traffic and runs its tenders (an alarm checks back while one runs). The internal systems' pages are static assets (`npm run build:assets` gathers them into `dist/`). Elmbrook's server reaches each merchant's agent with an ordinary A2A request, handed to that merchant's Durable Object: the same request, key and code as over the internet. Agent files are served with `Access-Control-Allow-Origin: *`; the pages with a strict Content Security Policy.
+
 `tools/agentify-website` is the challenge's agentify skill and runtime, copied unchanged from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) under the Apache License 2.0, for Elmbrook procurement's assistant.
 
 ### Talk to a merchant's agent
@@ -59,6 +61,7 @@ npm run dev                    # Elmbrook procurement at http://localhost:8801, 
 npx tsx scripts/dev-tender.ts  # Elmbrook's side without its screens, over A2A, with a real tender in hosted Mattering (about 45 s)
 npm run tender:a2a             # the same, all in one process
 npm run tender:live            # the engines alone against hosted mattering.ai/mcp
+npm run dev:worker             # the hosted version on this computer (wrangler dev): http://elmbrook.localhost:8787, http://halden.localhost:8787, …
 ```
 
 `npm run dev` makes up the keys each merchant issues to Elmbrook at every start, gives them to Elmbrook procurement, and writes them to `.dev-keys.json`, which git ignores; `dev-tender.ts` reads them. For the assistant's model, put `ANTHROPIC_API_KEY=…` in `.dev.vars` (git-ignored); without it, the chat asks for the visitor's own key. Turn on "Price the next tender yourself" in Halden's order desk before a tender to price Halden's bid by hand.
@@ -68,3 +71,17 @@ After changing `sites/elmbrook/public/elmbrook_procurement.hocon`, rebuild the n
 ```bash
 node conformance/check_site.mjs http://localhost:8801/ --local-site --scripted-only
 ```
+
+## Deploy
+
+The four addresses are custom domains on the Worker (`wrangler.jsonc`). Make the keys each merchant issues to Elmbrook, set them as secrets, delete the file, and set the model key:
+
+```bash
+npx tsx scripts/make-keys.ts
+npx wrangler secret bulk .worker-secrets.json
+rm .worker-secrets.json
+npx wrangler secret put ANTHROPIC_API_KEY
+npm run deploy
+```
+
+`make-keys.ts` prints nothing secret: Elmbrook holds the keys, each merchant only a hash of the key it issued. `npm run deploy` checks the network file is up to date, gathers the pages and deploys.

@@ -90,6 +90,13 @@ export interface TrafficLine {
   count?: number;
 }
 
+export interface BuyerSnapshot {
+  suppliers: SupplierView[];
+  ceiling?: Ceiling;
+  tenders: BuyerTender[];
+  traffic: TrafficLine[];
+}
+
 export interface BuyerOptions {
   buyer: { name: string; /** The person who sets the ceiling, and how much she may approve herself. */ head: { name: string; approvalLimit: number }; approver: string };
   pkg: TenderPackage;
@@ -115,6 +122,23 @@ export class BuyerDesk {
   private tenders: BuyerTender[] = [];
   private traffic: TrafficLine[] = [];
   private readonly range: { minBid: number; maxBid: number };
+
+  /** Everything this desk knows, for durable storage: no keys (they come from the site's secrets). */
+  snapshot(): BuyerSnapshot {
+    return structuredClone({ suppliers: [...this.suppliers.values()], ...(this.ceiling ? { ceiling: this.ceiling } : {}), tenders: this.tenders, traffic: this.traffic });
+  }
+
+  /**
+   * Back from durable storage. A tender that was running when the server stopped cannot be followed
+   * again from here: it is marked as interrupted, and the watch link and each supplier's order desk still
+   * show how it ended.
+   */
+  restore(s: BuyerSnapshot) {
+    for (const v of s.suppliers) if (this.suppliers.has(v.id)) this.suppliers.set(v.id, v);
+    if (s.ceiling) this.ceiling = s.ceiling;
+    this.tenders = s.tenders.map((t) => (["opening", "inviting", "open"].includes(t.state) ? { ...t, state: "error" as const, error: "Elmbrook procurement restarted while this tender ran, so it stopped following it here. Each supplier's own system still has the result." } : t));
+    this.traffic = s.traffic;
+  }
 
   constructor(private readonly options: BuyerOptions) {
     for (const s of options.suppliers) this.suppliers.set(s.id, { id: s.id, origin: s.origin });
@@ -395,7 +419,7 @@ export class BuyerDesk {
       }
       try {
         const response = await base(request);
-        let outcome = String(response.status);
+        let outcome = response.ok ? "answered" : `failed: HTTP ${response.status}`;
         if (what !== "agent card read") {
           const r = (await response.clone().json().catch(() => ({}))) as any;
           const state = r?.result?.task?.status?.state ?? r?.result?.status?.state;

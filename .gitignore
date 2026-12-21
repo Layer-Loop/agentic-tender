@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 .claude/
 .dev-keys.json
+dist/
+.wrangler/
+.worker-secrets.json
+.wrangler-dev.json
