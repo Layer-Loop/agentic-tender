@@ -43,7 +43,7 @@
     "reason": "Elmbrook procurement is an internal system: its assistant runs in its own people's browsers and offers nothing to other sites."
   },
   "theme": {
-    "primary": "#23395b"
+    "primary": "#1f4d3a"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
