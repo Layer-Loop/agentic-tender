@@ -47,12 +47,13 @@ export class A2AClient {
     return { name: this.card.name, url: iface.url, skills: this.card.skills.map((s) => s.id) };
   }
 
-  private async rpc<T>(method: string, params: unknown, auth = false): Promise<T> {
+  /** Every call carries the buyer's key when it has one: the merchant knows who is asking, as with any trade account. */
+  private async rpc<T>(method: string, params: unknown): Promise<T> {
     if (!this.card) await this.discover();
     const url = this.card!.supportedInterfaces.find((i) => i.protocolBinding === "JSONRPC")!.url;
     const r = await this.fetchFn(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "a2a-version": A2A_VERSION, ...(auth && this.key ? { authorization: `Bearer ${this.key}` } : {}) },
+      headers: { "content-type": "application/json", "a2a-version": A2A_VERSION, ...(this.key ? { authorization: `Bearer ${this.key}` } : {}) },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++this.rpcId, method, params }),
     });
     const body = (await r.json()) as { result?: T; error?: { code: number; message: string } };
@@ -61,8 +62,8 @@ export class A2AClient {
   }
 
   /** Send one structured request; the answer is a message or a task. */
-  private send(data: Record<string, unknown>, auth = false, contextId?: string) {
-    return this.rpc<{ message?: { parts: ({ data?: unknown; text?: string })[] }; task?: A2ATask }>("SendMessage", { message: { messageId: randomUUID(), role: "ROLE_USER", parts: [{ data, mediaType: "application/json" }], ...(contextId ? { contextId } : {}) } }, auth);
+  private send(data: Record<string, unknown>, contextId?: string) {
+    return this.rpc<{ message?: { parts: ({ data?: unknown; text?: string })[] }; task?: A2ATask }>("SendMessage", { message: { messageId: randomUUID(), role: "ROLE_USER", parts: [{ data, mediaType: "application/json" }], ...(contextId ? { contextId } : {}) } });
   }
 
   private static dataOf(r: { message?: { parts: ({ data?: unknown; text?: string })[] } }) {
@@ -72,7 +73,7 @@ export class A2AClient {
   }
 
   async capacity(packageId: string) {
-    return A2AClient.dataOf(await this.send({ skill: "capacity", packageId }, true));
+    return A2AClient.dataOf(await this.send({ skill: "capacity", packageId }));
   }
 
   async products() {
@@ -81,7 +82,7 @@ export class A2AClient {
 
   /** Invite the merchant to a tender: a task, working while it bids. */
   async invite(invite: string, contextId?: string): Promise<A2ATask> {
-    const r = await this.send({ skill: "tender", invite }, true, contextId);
+    const r = await this.send({ skill: "tender", invite }, contextId);
     if (!r.task) throw new A2AError(0, "the merchant answered without a task");
     return r.task;
   }

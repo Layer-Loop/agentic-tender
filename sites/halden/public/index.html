@@ -3,90 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Halden Builders Merchants: trade desk</title>
-  <meta name="description" content="Halden Builders Merchants, a fictional national builders' merchant, with a trade agent that answers housebuilders' agents and bids in sealed tenders.">
+  <title>Halden order desk</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="The order desk of Halden Builders Merchants, a fictional merchant: the internal screen where its pricing team sees what its agent did in a customer's sealed tender. A demonstration open to judges.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="assistant.css">
-  <script type="module" src="js/halden.js"></script>
-  <script type="module" src="site.js"></script>
+  <script type="module" src="js/desk.js"></script>
 </head>
 <body>
-  <p class="demo-banner">A demonstration: Halden Builders Merchants, its customers, products and prices are fictional. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="brand" href="./"><span class="mark" aria-hidden="true">H</span> Halden <span>Builders Merchants</span></a>
-      <nav aria-label="Sections">
-        <a href="#ranges">Ranges</a>
-        <a href="#activity">Tender activity</a>
-        <a href="#agents">For agents</a>
-        <a href="#assistant">Ask the trade agent</a>
-      </nav>
+  <p class="demo-strip">Demonstration: the internal order desk of Halden Builders Merchants, a fictional merchant, shown openly for judging. A real one sits behind sign-in. Tenders run in <a href="https://mattering.ai">Mattering</a>'s demonstration environment and bind no one.</p>
+  <header class="appbar">
+    <div class="appbar-name"><span class="mark" aria-hidden="true">H</span> Halden <span class="appbar-system">Order desk</span></div>
+    <div class="appbar-tools">
+      <label class="switch" title="The next invitation waits for you to set the floor and approve the bid, instead of the pricing engine. It applies to one tender.">
+        <input type="checkbox" id="price-yourself">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>Price the next tender yourself</span>
+      </label>
+      <span class="appbar-user">Pricing team</span>
     </div>
   </header>
+  <p id="price-yourself-note" class="notice" hidden>The next invitation will wait for you: you set the floor Mattering holds Halden's bid to, and approve the bid. Turn it on before the customer opens its tender.</p>
 
-  <main class="wrap">
-    <section class="hero">
-      <h1>Materials for housebuilders, on your build programme</h1>
-      <p>Blocks, timber, insulation, drylining, roofing, drainage and heavyside from four regional distribution centres, delivered plot by plot on your call-off schedule.</p>
-      <p>Tendering a phase? Invite our trade agent to your tender. It checks we can supply your package on your schedule, prices it on your trade terms, and seals one bid. Our pricing team sets the rules and the floor; Mattering holds us to them.</p>
-    </section>
-
-    <section id="ranges" aria-labelledby="ranges-heading">
-      <h2 id="ranges-heading">Ranges and list prices</h2>
-      <p class="muted">List prices before trade discount, excluding VAT. Trade customers' prices come in their tenders.</p>
-      <div class="table-scroll">
-        <table id="products">
-          <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Unit</th><th scope="col" class="num">List price</th><th scope="col">SKU</th></tr></thead>
-          <tbody><tr><td colspan="5">Loading…</td></tr></tbody>
-        </table>
+  <main class="desk">
+    <section class="col tenders" aria-labelledby="tenders-heading">
+      <h2 id="tenders-heading">Tenders</h2>
+      <p class="hint">Invitations from customers' buying systems, as Halden's agent received them.</p>
+      <ol id="tender-list" class="tender-list" aria-live="polite"><li class="empty">Loading…</li></ol>
+      <div class="agent-card-box">
+        <h3>Halden's agent</h3>
+        <p class="hint">The only public part of Halden here. Customers' agents find it by its card.</p>
+        <dl id="agent-addresses"></dl>
       </div>
     </section>
 
-    <section id="activity" aria-labelledby="activity-heading">
-      <h2 id="activity-heading">Tender activity</h2>
-      <p class="muted">What our trade agent and pricing engine do with each invitation, as it happens. Amounts stay hidden until a tender is over; our floor is never shown.</p>
-      <div id="activity-list" aria-live="polite"><p class="muted">Loading…</p></div>
+    <section class="col detail" aria-labelledby="detail-heading">
+      <h2 id="detail-heading" class="visually-hidden">Tender</h2>
+      <div id="detail"><p class="empty">No tender yet. When a customer's tender invites Halden, it appears here as it happens.</p></div>
     </section>
 
-    <section id="agents" aria-labelledby="agents-heading">
-      <h2 id="agents-heading">For your agent</h2>
-      <div class="cards">
-        <article>
-          <h3>Our agent network</h3>
-          <p>Any open agentic website can ask our trade agent what we stock and whether we can supply a package. Its network is at</p>
-          <p><code id="network-url">halden_trade_agent</code></p>
-        </article>
-        <article>
-          <h3>Our MCP server</h3>
-          <p>Any assistant that speaks MCP can use the same tools: <code>products</code>, <code>capacity</code>, <code>award_status</code>, and, for trade customers with the key we issued them, <code>receive_invitation</code>.</p>
-          <p><code id="mcp-url">/mcp</code></p>
-        </article>
-        <article>
-          <h3>Tender invitations</h3>
-          <p>Send us the invitation to your sealed tender in Mattering from your buying system, with your key. We read your terms from Mattering itself, check them against the package we hold for you, and bid only if we can supply all of it.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask the trade agent</h2>
-      <p>Ask what we stock, whether we can supply your package on its schedule, or how our tenders stand.</p>
-      <p class="assistant-note">Your messages and this page's data go to the AI model Halden pays for, or to the provider you choose in the settings below.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
-        </div>
-        <div data-ns-slot="settings"></div>
-      </div>
-    </section>
+    <aside class="col traffic" aria-labelledby="traffic-heading">
+      <h2 id="traffic-heading">Agent traffic</h2>
+      <p class="hint">Requests that reached Halden's agent: A2A, MCP and the plain API.</p>
+      <ol id="traffic-list" class="traffic-list"><li class="empty">Nothing yet.</li></ol>
+    </aside>
   </main>
 
-  <footer class="wrap">
-    <p>Halden Builders Merchants is fictional, made for an entry to the Open Agentic Web Challenge. Its agent runs on the <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic web runtime</a>; its tenders run in <a href="https://mattering.ai">Mattering</a>. Source: <a href="https://github.com/Layer-Loop/agentic-tender">Layer-Loop/agentic-tender</a>.</p>
+  <footer>
+    <p>Halden Builders Merchants is fictional, made for an entry to the Open Agentic Web Challenge. Its tenders run in <a href="https://mattering.ai">Mattering</a>. Source: <a href="https://github.com/Layer-Loop/agentic-tender">Layer-Loop/agentic-tender</a>.</p>
   </footer>
 </body>
 </html>
