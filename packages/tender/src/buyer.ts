@@ -259,7 +259,11 @@ export class BuyerDesk {
     return { ok: true, ceiling: this.ceiling };
   }
 
-  /** Start again: the suppliers' answers and the ceiling are cleared; past tenders stay. */
+  /**
+   * Start again from a clean page: the suppliers' answers, the ceiling, past tenders and the
+   * agent traffic are cleared. Each tender's record stays in Mattering and its public log, and
+   * each supplier's own system keeps its side. Refused while a tender runs.
+   */
   reset() {
     if (this.tenders.some((t) => ["opening", "inviting", "open"].includes(t.state))) return { ok: false as const, reason: "a tender is running" };
     for (const s of this.options.suppliers) {
@@ -267,6 +271,8 @@ export class BuyerDesk {
       this.suppliers.set(s.id, { id: s.id, origin: s.origin, ...(card ? { card } : {}) });
     }
     delete this.ceiling;
+    this.tenders = [];
+    this.traffic = [];
     return { ok: true as const };
   }
 

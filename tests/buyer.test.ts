@@ -167,3 +167,27 @@ test("the tender: started in Mattering with the approved ceiling as a private re
   // The invitation codes and the organiser's token never reach the page.
   assert.doesNotMatch(JSON.stringify(desk.overview()), /inv_code_|tok_org/);
 });
+
+test("start over: refused while a tender runs; afterwards it clears the answers, the ceiling, past tenders and the traffic", async () => {
+  const { call, desk, release, work } = setup();
+  await call("GET", "/procurement/api/capacity");
+  await call("POST", "/procurement/api/ceiling", { body: { amount: 340_000 } });
+  await call("POST", "/procurement/api/ceiling/decision", { body: { approve: true } });
+  assert.equal((await call("POST", "/procurement/api/tenders", { body: { biddingSeconds: 60 } })).status, 202);
+  const running = await call("POST", "/procurement/api/reset", { body: {} });
+  assert.equal(running.status, 409);
+  assert.equal(running.body.error, "a tender is running");
+  release();
+  for (let i = 0; i < 400 && desk.overview().tenders[0]!.state !== "finished"; i++) await new Promise((r) => setTimeout(r, 5));
+  await Promise.all(work);
+  assert.ok(desk.overview().traffic.length > 0);
+
+  assert.equal((await call("POST", "/procurement/api/reset", { body: {} })).status, 200);
+  const o = desk.overview();
+  assert.deepEqual(o.tenders, []);
+  assert.deepEqual(o.traffic, []);
+  assert.equal(o.ceiling, null);
+  assert.ok(o.suppliers.every((s) => !s.capacity));
+  assert.ok(o.suppliers.every((s) => s.card), "the agent cards already read are kept");
+  assert.deepEqual((await call("GET", "/procurement/api/overview")).body.ready.missing, ["check capacity with the approved suppliers' agents", "Nadia sets the ceiling, on the page"]);
+});
